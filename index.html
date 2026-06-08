@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 제주 새별오름 희망불빛 축제</title>
+
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+
+  <style>
+    :root {
+      --bg: #07111f;
+      --deep: #081426;
+      --glass: rgba(8, 18, 34, 0.68);
+      --line: rgba(255, 255, 255, 0.1);
+      --text: #f6f8ff;
+      --muted: #cbd7ea;
+      --gold: #ffd27a;
+      --orange: #ff9f43;
+      --orange2: #ffb347;
+      --blue: #7db5ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", Arial, sans-serif;
+      color: var(--text);
+      background: #03070f;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    #nightSkyCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      display: block;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 18%, #17335f 0%, #071426 48%, #03070f 100%);
+    }
+
+    .page-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 15% 14%, rgba(212, 231, 255, 0.1), transparent 20%),
+        radial-gradient(circle at 70% 20%, rgba(255, 188, 96, 0.12), transparent 28%),
+        radial-gradient(circle at 50% 80%, rgba(255, 159, 67, 0.07), transparent 26%),
+        linear-gradient(to bottom, rgba(3, 7, 14, 0.03), rgba(3, 7, 14, 0.28) 58%, rgba(3, 7, 14, 0.62));
+    }
+
+    header,
+    main,
+    footer,
+    .modal {
+      position: relative;
+      z-index: 2;
+    }
+
+    .container {
+      width: min(1200px, 92%);
+      margin: 0 auto;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1200;
+      background: rgba(5, 13, 25, 0.72);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      padding: 16px 0;
+    }
+
+    .logo {
+      font-size: 1.08rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .logo span { color: var(--gold); }
+
+    .menu {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .menu a {
+      color: #dce7fa;
+      text-decoration: none;
+      font-size: 0.94rem;
+      transition: 0.2s ease;
+    }
+
+    .menu a:hover { color: var(--gold); }
+
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 92px 0 70px;
+    }
+
+    .hero-content { max-width: 820px; }
+
+
+    .hero-event-name {
+      display: block;
+      margin: 0 0 18px;
+      color: var(--gold);
+      font-size: clamp(2.7rem, 6vw, 5.6rem);
+      line-height: 1.05;
+      font-weight: 950;
+      letter-spacing: -0.065em;
+      text-shadow: 0 0 28px rgba(255, 184, 77, 0.42);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: rgba(255, 210, 122, 0.13);
+      border: 1px solid rgba(255, 210, 122, 0.32);
+      color: #ffde9c;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      color: #fff4d8;
+      font-size: clamp(1.35rem, 2.5vw, 2.25rem);
+      line-height: 1.25;
+      letter-spacing: -0.035em;
+      font-weight: 900;
+      text-shadow: 0 0 18px rgba(255, 210, 122, 0.2);
+    }
+
+    .hero h1 strong {
+      color: #fff4d8;
+      text-shadow: 0 0 18px rgba(255, 210, 122, 0.24);
+    }
+
+    .hero p {
+      margin: 0 0 30px;
+      max-width: 760px;
+      color: #d9e4f5;
+      font-size: 1.08rem;
+      line-height: 1.85;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 34px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 13px 19px;
+      border-radius: 13px;
+      border: 0;
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: 850;
+      letter-spacing: -0.01em;
+      transition: transform 0.18s ease, filter 0.18s ease, background 0.18s ease;
+    }
+
+    .btn-primary {
+      color: #17130c;
+      background: linear-gradient(135deg, #ffd47d, #ff9f43 54%, #ff7f3f);
+      box-shadow: 0 12px 26px rgba(255, 153, 67, 0.25);
+    }
+
+    .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.04); }
+
+    .btn-secondary {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-secondary:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.14); }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .stat-card, .glass-card {
+      background: var(--glass);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.2);
+    }
+
+    .stat-card {
+      min-height: 116px;
+      border-radius: 19px;
+      padding: 18px;
+    }
+
+    .stat-card h3 {
+      margin: 0 0 9px;
+      font-size: 0.9rem;
+      color: #aebed5;
+      font-weight: 750;
+    }
+
+    .stat-card p {
+      margin: 0;
+      color: #fff;
+      font-size: 1.02rem;
+      line-height: 1.58;
+      font-weight: 850;
+    }
+
+    section { padding: 74px 0; }
+
+    .section-title { margin-bottom: 28px; }
+
+    .tag {
+      display: inline-block;
+      margin-bottom: 10px;
+      color: var(--gold);
+      font-size: 0.88rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+    }
+
+    .section-title h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.78rem, 3vw, 2.7rem);
+      letter-spacing: -0.04em;
+    }
+
+    .section-title p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.82;
+    }
+
+    .glass-card {
+      border-radius: 24px;
+      padding: 28px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .info-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .info-item, .legend-item, .program-card, .pre-card, .day-card {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.075);
+    }
+
+    .info-item {
+      border-radius: 17px;
+      padding: 16px;
+    }
+
+    .info-item strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--gold);
+      font-size: 0.92rem;
+    }
+
+    .info-item span {
+      color: #f6f8ff;
+      line-height: 1.64;
+    }
+
+    .day-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .day-card {
+      border-radius: 22px;
+      padding: 20px;
+    }
+
+    .day-card h3 {
+      margin: 0 0 14px;
+      color: #fff;
+      font-size: 1.32rem;
+      letter-spacing: -0.02em;
+    }
+
+    .day-card .day-sub {
+      margin: -6px 0 16px;
+      color: #b8c7df;
+      font-size: 0.94rem;
+    }
+
+    .schedule-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 16px;
+    }
+
+    .schedule-table th {
+      padding: 13px 12px;
+      text-align: left;
+      color: #ffe0a3;
+      background: rgba(255, 210, 122, 0.13);
+      font-size: 0.92rem;
+      white-space: nowrap;
+    }
+
+    .schedule-table td {
+      padding: 13px 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      color: #edf4ff;
+      line-height: 1.58;
+      font-size: 0.94rem;
+      vertical-align: top;
+    }
+
+    .program-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .program-card {
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 238px;
+    }
+
+    .program-card h3 { margin: 0; font-size: 1.08rem; color: #fff; }
+    .program-card p { margin: 0; flex: 1; color: #d5e0f2; line-height: 1.72; font-size: 0.94rem; }
+    .program-card .btn { align-self: flex-start; min-height: 40px; padding: 10px 14px; border-radius: 11px; font-size: 0.92rem; }
+
+    .program-card:nth-child(1) .btn { background: linear-gradient(135deg, #ffd166, #ff7b54); color: #17130c; }
+    .program-card:nth-child(2) .btn { background: linear-gradient(135deg, #7cc7ff, #9d7cff); color: #fff; }
+    .program-card:nth-child(3) .btn { background: linear-gradient(135deg, #98f5a7, #49c78e); color: #062015; }
+    .program-card:nth-child(4) .btn { background: linear-gradient(135deg, #b7e56b, #5fa85b); color: #081b0c; }
+    .program-card:nth-child(5) .btn { background: linear-gradient(135deg, #ffe082, #f59f00); color: #17130c; }
+    .program-card:nth-child(6) .btn { background: linear-gradient(135deg, #ff8fab, #c77dff); color: #fff; }
+    .program-card:nth-child(7) .btn { background: linear-gradient(135deg, #ffbd59, #ff7a00); color: #17130c; }
+    .program-card:nth-child(8) .btn { background: linear-gradient(135deg, #8de7ff, #00a6d6); color: #07151a; }
+
+    .map-wrap {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .map-card { padding: 16px; }
+
+    .map-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 560px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #102034;
+    }
+
+    #festivalMap {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+    }
+
+    #mapThreeCanvas {
+      position: absolute;
+      inset: 0;
+      z-index: 550;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .map-hint {
+      margin: 14px 4px 0;
+      color: #c9d6e8;
+      font-size: 0.92rem;
+      line-height: 1.7;
+    }
+
+    .map-legend {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .legend-item {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      border-radius: 13px;
+      padding: 9px 10px;
+      line-height: 1.42;
+      color: #dce7f7;
+      min-height: 70px;
+    }
+
+    .legend-badge {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      margin-top: 4px;
+      flex: 0 0 auto;
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.12);
+    }
+
+    .legend-item strong {
+      display: block;
+      color: #fff;
+      margin-bottom: 1px;
+      font-size: 0.86rem;
+    }
+
+    .legend-item span {
+      display: block;
+      font-size: 0.78rem;
+      color: #cbd7ea;
+    }
+
+    .pre-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .pre-card {
+      border-radius: 21px;
+      padding: 26px;
+    }
+
+    .pre-card h3 { margin: 0 0 10px; color: #fff; font-size: 1.25rem; }
+    .pre-card p { margin: 0 0 18px; color: #d5e0f2; line-height: 1.76; }
+
+    .notice-box {
+      margin-top: 22px;
+      padding: 17px 19px;
+      border-radius: 17px;
+      color: #ffe8ba;
+      line-height: 1.76;
+      background: rgba(255, 210, 122, 0.1);
+      border: 1px solid rgba(255, 210, 122, 0.22);
+    }
+
+    .compact-notice {
+      margin-top: 12px;
+      padding: 11px 13px;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      border-radius: 13px;
+    }
+
+    .inline-info-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .inline-info-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 12px 15px;
+      border-radius: 15px;
+      background: rgba(255, 210, 122, 0.10);
+      border: 1px solid rgba(255, 210, 122, 0.20);
+      color: #ffe8ba;
+      font-size: 0.92rem;
+      line-height: 1.65;
+    }
+
+    .inline-info-box strong {
+      color: #fff;
+      margin-right: 2px;
+      flex: 0 0 auto;
+    }
+
+    .inline-info-box span {
+      flex: 1 1 auto;
+    }
+
+    footer {
+      margin-top: 40px;
+      padding: 38px 0 58px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      color: #b9c7dc;
+    }
+
+    .footer-box {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      line-height: 1.72;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 2400;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(1, 5, 12, 0.78);
+    }
+
+    .modal.active { display: flex; }
+
+    .modal-content {
+      position: relative;
+      width: min(760px, 100%);
+      max-height: min(86vh, 820px);
+      overflow: auto;
+      background: #0b172b;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 30px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.42);
+    }
+
+    .modal-content h3 {
+      margin: 0 44px 12px 0;
+      color: #fff;
+      font-size: 1.55rem;
+      letter-spacing: -0.03em;
+    }
+
+    .modal-content p, .modal-content li {
+      color: #dce7f8;
+      line-height: 1.78;
+    }
+
+    .modal-content ul { padding-left: 20px; }
+
+    .close-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 42px;
+      height: 42px;
+      border: 0;
+      border-radius: 50%;
+      cursor: pointer;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 20px;
+    }
+
+    .close-btn:hover { background: rgba(255, 255, 255, 0.15); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .form-field { display: grid; gap: 7px; }
+    .form-field.full { grid-column: 1 / -1; }
+
+    .form-field label {
+      color: #ffdf9f;
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .form-field input,
+    .form-field textarea {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 12px 13px;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.07);
+      font: inherit;
+      outline: none;
+    }
+
+    .form-field select {
+      width: 100%;
+      border: 1px solid rgba(255, 210, 122, 0.36);
+      border-radius: 12px;
+      padding: 12px 13px;
+      color: #0f1724;
+      background: #ffffff;
+      font: inherit;
+      outline: none;
+    }
+
+    .form-field textarea { min-height: 90px; resize: vertical; }
+
+
+    .form-field select option,
+    .form-field select optgroup {
+      color: #0f1724;
+      background: #ffffff;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus,
+    .form-field textarea:focus {
+      border-color: rgba(255, 210, 122, 0.65);
+      box-shadow: 0 0 0 3px rgba(255, 210, 122, 0.1);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin: 16px 0 18px;
+      color: #dce7f8;
+      line-height: 1.62;
+      font-size: 0.94rem;
+    }
+
+    .success-panel {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(81, 207, 102, 0.12);
+      border: 1px solid rgba(81, 207, 102, 0.3);
+      color: #dfffe5;
+      line-height: 1.75;
+    }
+
+    .leaflet-popup-content-wrapper,
+    .leaflet-popup-tip {
+      background: #0c1729;
+      color: #fff;
+    }
+
+    .leaflet-popup-content { line-height: 1.55; }
+
+    @media (max-width: 1100px) {
+      .hero-stats, .program-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .overview-grid, .map-wrap, .day-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .menu { display: none; }
+      .hero { padding-top: 74px; }
+      .hero-stats, .program-grid, .pre-grid, .info-list, .form-grid, .map-legend, .inline-info-row { grid-template-columns: 1fr; }
+      .form-field.full { grid-column: auto; }
+      .glass-card { padding: 22px; }
+      .map-canvas-wrap { height: 430px; }
+      .schedule-table th:nth-child(3), .schedule-table td:nth-child(3) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="nightSkyCanvas"></canvas>
+  <div class="page-overlay"></div>
+
+  <header>
+    <div class="container nav">
+      <div class="logo">2027 제주 <span>새별오름 희망불빛 축제</span></div>
+      <nav class="menu" aria-label="주요 메뉴">
+        <a href="#overview">축제소개</a>
+        <a href="#schedule">행사일정</a>
+        <a href="#programs">프로그램</a>
+        <a href="#mapSection">안내지도</a>
+        <a href="#preregister">사전신청</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-content">
+          <h1>새별오름에 피어나는<br><strong>희망의 불빛</strong></h1>
+          <div class="hero-event-name">2027 제주 새별오름<br>희망불빛 축제</div>
+          <p>
+            2027 제주 새별오름 희망불빛 축제는 제주의 밤하늘과 오름 풍경을 배경으로
+            희망불빛 점등식, 오름 미디어아트 쇼, 체험 프로그램, 지역공연과 먹거리를 함께 즐기며
+            1박 2일 시민참여형 야간 축제입니다.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#preregister">사전신청 바로가기</a>
+            <a class="btn btn-secondary" href="#mapSection">행사장 안내지도 보기</a>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-card">
+              <h3>행사기간</h3>
+              <p>2027. 3. 12.(금)<br>~ 3. 13.(토)</p>
+            </div>
+            <div class="stat-card">
+              <h3>행사장소</h3>
+              <p>제주시 애월읍 봉성리<br>새별오름 일원</p>
+            </div>
+            <div class="stat-card">
+              <h3>참여대상</h3>
+              <p>제주도민 · 관광객<br>가족 · 청년층</p>
+            </div>
+            <div class="stat-card">
+              <h3>입장료 / 참가비</h3>
+              <p>무료입장<br>일부 체험 사전신청</p>
+            </div>
+          </div>
+
+          <div class="inline-info-row">
+            <div class="inline-info-box">
+              <strong>공식 SNS 안내</strong>
+              <span>인스타그램 @saebyeol_light · 카카오채널 ‘제주 새별오름 희망불빛 축제’에서 일정 변경, 셔틀, 주차, 현장 안내를 확인할 수 있습니다.</span>
+            </div>
+            <div class="inline-info-box">
+              <strong>우천 시 운영 방침</strong>
+              <span>가벼운 비는 정상 운영하며, 강풍·호우·기상특보 시 야외 프로그램은 조정되고 변경사항은 공식 SNS와 현장 안내방송으로 공지합니다.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="overview">
+      <div class="container">
+        <div class="section-title">
+          <div class="tag">FESTIVAL OVERVIEW</div>
+          <h2>축제 개요</h2>
+          <p>제주의 밤하늘과 새별오름의 풍경을 중심으로 야간 경관, 안전관리, 교통대책, 체험·공연 콘텐츠를 균형 있게 구성했습니다.</p>
+        </div>
+
+        <div class="overview-grid">
+          <div class="glass-card">
+            <h3 style="margin-top:0; color:#fff;">행사 기본정보</h3>
+            <div class="info-list">
+              <div class="info-item"><strong>행사명</strong><span>2027 제주 새별오름 희망불빛 축제</span></div>
+              <div class="info-item"><strong>기간</strong><span>2027. 3. 12.(금) ~ 3. 13.(토), 1박 2일</span></div>
+              <div class="info-item"><strong>장소</strong><span>제주시 애월읍 봉성리 새별오름 일원</span></div>
+              <div class="info-item"><strong>대상</strong><span>도민, 관광객, 가족단위 방문객, 청년층</span></div>
+              <div class="info-item"><strong>입장료 / 참가비</strong><span>무료입장 / 희망등 만들기 등 일부 체험은 사전신청 필요</span></div>
+              <div class="info-item"><strong>주요내용</strong><span>점등식, 미디어아트, 체험, 공연, 푸드트럭, 플리마켓</span></div>
+              <div class="info-item"><strong>행사 콘셉트</strong><span>밤하늘에 반짝이는 별빛과 새별오름 실루엣, 그리고 축제장 전체를 채우는 불꽃 연출</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="schedule">
+      <div class="container">
+        <div class="section-title">
+          <div class="tag">SCHEDULE</div>
+          <h2>일자별 행사 일정</h2>
+          <p>1일차는 개막·야간 콘텐츠 중심, 2일차는 오름 체험·가족 프로그램 중심으로 구성했습니다.</p>
+        </div>
+
+        <div class="glass-card">
+          <div class="day-grid">
+            <div class="day-card">
+              <h3>1일차 · 2027. 3. 12.(금)</h3>
+              <div class="day-sub">개막식, 점등식, 야간 미디어아트 중심</div>
+              <table class="schedule-table">
+                <thead>
+                  <tr><th>시간</th><th>프로그램</th><th>장소</th><th>주요 내용</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>14:00~17:00</td><td>현장 등록 및 체험존 오픈</td><td>체험존</td><td>방문객 안내, 희망등 만들기, 포토존, 플리마켓 운영</td></tr>
+                  <tr><td>17:30~18:30</td><td>제주 문화공연</td><td>메인무대</td><td>도내 예술단체 공연, 전통·현대 융합 무대</td></tr>
+                  <tr><td>19:00~19:40</td><td>개막식</td><td>메인무대</td><td>개회선언, 주제영상, 시민 희망메시지 낭독</td></tr>
+                  <tr><td>19:40~20:10</td><td>희망불빛 점등식</td><td>오름 전면광장</td><td>상징 조형물 점등, 불빛 퍼포먼스</td></tr>
+                  <tr><td>20:10~21:00</td><td>새별오름 미디어아트 쇼</td><td>관람구역</td><td>별빛·불씨·희망 메시지를 담은 야간 연출</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="day-card">
+              <h3>2일차 · 2027. 3. 13.(토)</h3>
+              <div class="day-sub">트레킹, 가족 체험, 청년 공연 중심</div>
+              <table class="schedule-table">
+                <thead>
+                  <tr><th>시간</th><th>프로그램</th><th>장소</th><th>주요 내용</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>09:00~11:00</td><td>새별오름 힐링 트레킹</td><td>탐방로</td><td>자연해설사와 함께하는 오름 걷기</td></tr>
+                  <tr><td>11:00~14:00</td><td>가족 체험 프로그램</td><td>체험존</td><td>소원등, 친환경 공예, 엽서쓰기 체험</td></tr>
+                  <tr><td>12:00~15:30</td><td>푸드트럭 페스티벌</td><td>푸드트럭존</td><td>제주 로컬 푸드, 음료, 간식 판매</td></tr>
+                  <tr><td>14:30~16:00</td><td>청년 버스킹</td><td>버스킹 무대</td><td>지역 청년예술인 라이브 공연</td></tr>
+                  <tr><td>16:00~16:30</td><td>폐막행사</td><td>메인무대</td><td>참여자 시상, 감사 인사, 차기 행사 안내</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="programs">
+      <div class="container">
+        <div class="section-title">
+          <div class="tag">PROGRAMS</div>
+          <h2>주요 프로그램</h2>
+          <p>버튼을 누르면 운영시간, 장소, 참여방법 등 세부 정보를 확인할 수 있습니다.</p>
+        </div>
+
+        <div class="program-grid">
+          <div class="program-card"><h3>희망불빛 점등식</h3><p>시민과 함께 축제의 시작을 밝히는 상징 퍼포먼스입니다.</p><button class="btn btn-primary open-program" data-program="lighting">점등식 보기</button></div>
+          <div class="program-card"><h3>새별오름 미디어아트 쇼</h3><p>오름 실루엣과 밤하늘을 활용한 야간형 미디어 연출입니다.</p><button class="btn btn-primary open-program" data-program="media">미디어쇼 보기</button></div>
+          <div class="program-card"><h3>희망등 만들기 체험</h3><p>소원과 희망 메시지를 담은 등불을 직접 제작합니다.</p><button class="btn btn-primary open-program" data-program="craft">체험 보기</button></div>
+          <div class="program-card"><h3>오름 힐링 트레킹</h3><p>자연해설사와 함께 새별오름을 걷는 체험 프로그램입니다.</p><button class="btn btn-primary open-program" data-program="trekking">트레킹 보기</button></div>
+          <div class="program-card"><h3>제주 문화공연</h3><p>제주의 전통과 현대예술이 어우러지는 개막 공연입니다.</p><button class="btn btn-primary open-program" data-program="culture">공연 보기</button></div>
+          <div class="program-card"><h3>청년 버스킹</h3><p>제주 청년예술인의 자유롭고 활기찬 라이브 무대입니다.</p><button class="btn btn-primary open-program" data-program="busking">버스킹 보기</button></div>
+          <div class="program-card"><h3>푸드트럭 페스티벌</h3><p>제주 로컬 식재료를 활용한 먹거리 구역입니다.</p><button class="btn btn-primary open-program" data-program="food">먹거리 보기</button></div>
+          <div class="program-card"><h3>플리마켓 & 포토존</h3><p>제주 감성 소품과 축제 기념 사진을 남길 수 있는 공간입니다.</p><button class="btn btn-primary open-program" data-program="market">포토존 보기</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="mapSection">
+      <div class="container">
+        <div class="section-title">
+          <div class="tag">LEAFLET + THREE.JS MAP</div>
+          <h2>행사장 안내지도</h2>
+          <p>Leaflet 지도에 주요 위치를 표시하고, 체험존 A·버스킹 무대·메인무대·푸드트럭존을 잇는 점선 동선을 따라 걷는 사람 모형을 Three.js로 구현했습니다.</p>
+        </div>
+
+        <div class="map-wrap">
+          <div class="glass-card map-card">
+            <div class="map-canvas-wrap">
+              <div id="festivalMap"></div>
+              <canvas id="mapThreeCanvas"></canvas>
+            </div>
+            <p class="map-hint">※ 노란 점선은 체험존 A → 버스킹 무대 → 메인무대 → 푸드트럭존을 잇는 권장 보행 동선입니다.</p>
+          </div>
+
+          <div class="glass-card">
+            <h3 style="margin-top:0; color:#fff;">주요 위치 안내</h3>
+            <div class="map-legend">
+              <div class="legend-item"><span class="legend-badge" style="background:#2ec4b6;"></span><div><strong>🎨 체험존 A</strong><span>희망등 만들기, 친환경 공예 등 체험 프로그램 운영</span></div></div>
+              <div class="legend-item"><span class="legend-badge" style="background:#f06595;"></span><div><strong>🎤 버스킹 무대</strong><span>청년 버스킹 및 자유공연 진행</span></div></div>
+              <div class="legend-item"><span class="legend-badge" style="background:#ff6b6b;"></span><div><strong>★ 메인무대</strong><span>개막식, 점등식, 미디어아트 쇼 진행</span></div></div>
+              <div class="legend-item"><span class="legend-badge" style="background:#ffa94d;"></span><div><strong>🍴 푸드트럭존</strong><span>제주 로컬 푸드와 간식 판매 구역</span></div></div>
+              <div class="legend-item"><span class="legend-badge" style="background:#4dabf7;"></span><div><strong>P 임시주차장</strong><span>일반 방문객 및 단체 관람객 주차 구역</span></div></div>
+              <div class="legend-item"><span class="legend-badge" style="background:#51cf66;"></span><div><strong>🚌 셔틀 정류장</strong><span>제주공항·제주시청 연계 셔틀 탑승 지점</span></div></div>
+              <div class="legend-item"><span class="legend-badge" style="background:#ffd43b;"></span><div><strong>✚ 응급부스</strong><span>응급의료, 미아보호, 안전관리 인력 배치</span></div></div>
+              <div class="legend-item"><span class="legend-badge" style="background:#b197fc;"></span><div><strong>🚻 화장실</strong><span>고정 및 이동식 화장실 운영 구역</span></div></div>
+            </div>
+            <div class="notice-box compact-notice">야간 안전을 위해 일방향 보행 동선, 유도등, 안전펜스, 응급부스를 함께 운영합니다.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="preregister">
+      <div class="container">
+        <div class="section-title">
+          <div class="tag">PRE-REGISTRATION</div>
+          <h2>사전신청</h2>
+          <p>체험 프로그램과 셔틀버스는 회차별 인원 관리를 위해 사전신청 방식으로 운영합니다.</p>
+        </div>
+
+        <div class="glass-card">
+          <div class="pre-grid">
+            <div class="pre-card">
+              <h3>체험 프로그램 신청하기</h3>
+              <p>희망등 만들기, 친환경 공예, 엽서쓰기 등 체험 프로그램을 회차별로 신청할 수 있습니다.</p>
+              <button class="btn btn-primary open-form" data-form="experience">체험 프로그램 신청하기</button>
+            </div>
+            <div class="pre-card">
+              <h3>셔틀버스 예약하기</h3>
+              <p>제주공항, 제주시청, 애월읍 주요 거점에서 행사장까지 운행하는 셔틀버스를 예약할 수 있습니다.</p>
+              <button class="btn btn-primary open-form" data-form="shuttle">셔틀버스 예약하기</button>
+            </div>
+          </div>
+          <div class="notice-box">사전신청 기간: 2027. 2. 15.(월) ~ 2027. 3. 5.(금) / 입장료는 무료이며, 일부 체험은 회차별 정원 마감 시 신청이 종료됩니다.<br>문의는 전화(064-000-2027), 이메일(saebyeol-light@jeju.go.kr), 공식 SNS(@saebyeol_light)를 통해 가능합니다.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-box">
+      <div>
+        <strong style="display:block; color:#fff; margin-bottom:8px;">2027 제주 새별오름 희망불빛 축제</strong>
+        <div>주최: 제주특별자치도</div>
+        <div>장소: 제주시 애월읍 봉성리 새별오름 일원</div>
+      </div>
+      <div>
+        <div>행사기간: 2027. 3. 12.(금) ~ 3. 13.(토)</div>
+        <div>운영시간: 1일차 14:00~21:00 / 2일차 09:00~16:30</div>
+        <div>문의: 064-000-2027</div>
+        <div>이메일: saebyeol-light@jeju.go.kr</div>
+        <div>공식 SNS: 인스타그램 @saebyeol_light / 카카오채널 제주 새별오름 희망불빛 축제</div>
+      </div>
+    </div>
+  </footer>
+
+  <div class="modal" id="programModal" aria-hidden="true">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="programModalTitle">
+      <button class="close-btn" data-close="programModal" aria-label="닫기">×</button>
+      <h3 id="programModalTitle"></h3>
+      <div id="programModalBody"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="formModal" aria-hidden="true">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="formModalTitle">
+      <button class="close-btn" data-close="formModal" aria-label="닫기">×</button>
+      <h3 id="formModalTitle"></h3>
+      <p id="formModalDesc" style="margin-top:0;"></p>
+      <form id="applyForm"></form>
+      <div id="formSuccess" class="success-panel" style="display:none;"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    /* =========================================================
+       1) Three.js Background: 밤하늘 + 별빛 + 불씨 + 오름
+    ========================================================= */
+    const bgCanvas = document.getElementById("nightSkyCanvas");
+    const bgScene = new THREE.Scene();
+    const bgCamera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+    bgCamera.position.set(0, 10, 32);
+
+    const bgRenderer = new THREE.WebGLRenderer({ canvas: bgCanvas, antialias: true, alpha: true });
+    bgRenderer.setSize(window.innerWidth, window.innerHeight);
+    bgRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    bgScene.add(new THREE.AmbientLight(0xffffff, 1.05));
+
+    const skyLight = new THREE.PointLight(0xd9ecff, 1.25, 240);
+    skyLight.position.set(-18, 22, 6);
+    bgScene.add(skyLight);
+
+    const starCount = 2400;
+    const starPositions = new Float32Array(starCount * 3);
+    const starSizes = [];
+    for (let i = 0; i < starCount; i++) {
+      starPositions[i * 3] = (Math.random() - 0.5) * 170;
+      starPositions[i * 3 + 1] = Math.random() * 72 + 5;
+      starPositions[i * 3 + 2] = (Math.random() - 0.5) * 140 - 22;
+      starSizes.push(0.7 + Math.random() * 1.1);
+    }
+    const starsGeo = new THREE.BufferGeometry();
+    starsGeo.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
+    const starsMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.22, transparent: true, opacity: 0.98 });
+    const stars = new THREE.Points(starsGeo, starsMat);
+    bgScene.add(stars);
+
+    const emberCount = 520;
+    const emberPositions = new Float32Array(emberCount * 3);
+    const emberSpeeds = [];
+    for (let i = 0; i < emberCount; i++) {
+      emberPositions[i * 3] = (Math.random() - 0.5) * 24;
+      emberPositions[i * 3 + 1] = Math.random() * 8 - 3.2;
+      emberPositions[i * 3 + 2] = (Math.random() - 0.5) * 10 - 6;
+      emberSpeeds.push(0.018 + Math.random() * 0.055);
+    }
+    const embersGeo = new THREE.BufferGeometry();
+    embersGeo.setAttribute("position", new THREE.BufferAttribute(emberPositions, 3));
+    const embersMat = new THREE.PointsMaterial({ color: 0xffa85a, size: 0.26, transparent: true, opacity: 0.88 });
+    const embers = new THREE.Points(embersGeo, embersMat);
+    bgScene.add(embers);
+
+    const sparkCount = 1000;
+    const sparkPositions = new Float32Array(sparkCount * 3);
+    const sparkSpeeds = [];
+    for (let i = 0; i < sparkCount; i++) {
+      sparkPositions[i * 3] = (Math.random() - 0.5) * 180;
+      sparkPositions[i * 3 + 1] = Math.random() * 72 - 10;
+      sparkPositions[i * 3 + 2] = (Math.random() - 0.5) * 60;
+      sparkSpeeds.push(0.013 + Math.random() * 0.034);
+    }
+    const sparksGeo = new THREE.BufferGeometry();
+    sparksGeo.setAttribute("position", new THREE.BufferAttribute(sparkPositions, 3));
+    const sparksMat = new THREE.PointsMaterial({ color: 0xffc978, size: 0.18, transparent: true, opacity: 0.72 });
+    const sparks = new THREE.Points(sparksGeo, sparksMat);
+    bgScene.add(sparks);
+
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(180, 110),
+      new THREE.MeshStandardMaterial({ color: 0x132019, roughness: 1 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -4.4;
+    bgScene.add(ground);
+
+    const oreum = new THREE.Group();
+
+    // Illustrated Saebyeol Oreum: layered 2D shapes for an animation-like look
+    function shapeFromPoints(points) {
+      const shape = new THREE.Shape();
+      shape.moveTo(points[0][0], points[0][1]);
+      for (let i = 1; i < points.length; i++) shape.lineTo(points[i][0], points[i][1]);
+      shape.closePath();
+      return shape;
+    }
+
+    const oreumBasePoints = [
+      [-24.5, -5.0], [-22.0, -4.25], [-19.8, -3.1], [-17.6, -1.55], [-15.4, 0.45],
+      [-13.4, 2.35], [-11.0, 4.1], [-8.2, 5.75], [-5.0, 7.15], [-1.8, 8.1],
+      [1.0, 8.4], [3.8, 8.0], [6.2, 8.45], [8.7, 8.1], [11.2, 6.95],
+      [13.8, 5.2], [16.2, 3.05], [18.3, 0.9], [20.2, -1.05], [22.2, -3.0],
+      [24.2, -5.0], [24.2, -6.3], [-24.5, -6.3]
+    ];
+
+    const oreumMain = new THREE.Mesh(
+      new THREE.ShapeGeometry(shapeFromPoints(oreumBasePoints), 72),
+      new THREE.MeshStandardMaterial({
+        color: 0x8fd57b,
+        roughness: 0.92,
+        flatShading: true,
+        side: THREE.DoubleSide
+      })
+    );
+    oreumMain.position.set(0, -0.03, -12.3);
+    oreum.add(oreumMain);
+
+    const oreumLowerBand = new THREE.Mesh(
+      new THREE.ShapeGeometry(shapeFromPoints([
+        [-24.3, -4.85], [-20.6, -4.0], [-16.4, -2.9], [-12.8, -2.2], [-8.8, -2.0],
+        [-4.8, -2.15], [-0.6, -2.0], [3.5, -1.75], [8.0, -1.9], [12.4, -2.35],
+        [16.6, -3.15], [20.5, -4.15], [24.0, -5.0], [24.0, -6.2], [-24.3, -6.2]
+      ]), 40),
+      new THREE.MeshBasicMaterial({ color: 0x6fa95e, transparent: true, opacity: 0.95, side: THREE.DoubleSide })
+    );
+    oreumLowerBand.position.set(0, -0.02, -12.06);
+    oreum.add(oreumLowerBand);
+
+    const oreumShadow = new THREE.Mesh(
+      new THREE.ShapeGeometry(shapeFromPoints([
+        [-23.2, -4.85], [-20.8, -4.0], [-18.6, -2.95], [-16.8, -1.55], [-15.4, 0.2],
+        [-14.0, 1.9], [-12.8, 2.75], [-11.9, 2.15], [-11.7, 0.95], [-12.2, -0.85],
+        [-13.7, -2.25], [-16.0, -3.4], [-18.9, -4.25], [-21.8, -4.85], [-23.2, -5.0]
+      ]), 32),
+      new THREE.MeshBasicMaterial({ color: 0x4f7f4a, transparent: true, opacity: 0.78, side: THREE.DoubleSide })
+    );
+    oreumShadow.position.set(-0.6, 0.03, -11.98);
+    oreum.add(oreumShadow);
+
+    const oreumMidTone = new THREE.Mesh(
+      new THREE.ShapeGeometry(shapeFromPoints([
+        [-8.8, 2.7], [-6.2, 4.45], [-3.4, 5.8], [-0.2, 6.4], [2.7, 6.25],
+        [5.5, 6.55], [8.0, 6.15], [10.4, 5.15], [12.1, 3.85], [10.6, 2.45],
+        [7.9, 1.85], [5.0, 1.65], [2.0, 1.8], [-1.2, 1.95], [-4.0, 2.15], [-6.5, 2.2]
+      ]), 32),
+      new THREE.MeshBasicMaterial({ color: 0xa6e489, transparent: true, opacity: 0.9, side: THREE.DoubleSide })
+    );
+    oreumMidTone.position.set(0.2, 0.12, -11.93);
+    oreum.add(oreumMidTone);
+
+    const oreumHighlight = new THREE.Mesh(
+      new THREE.ShapeGeometry(shapeFromPoints([
+        [-2.9, 7.1], [-0.5, 7.6], [1.8, 7.2], [4.0, 7.45], [6.2, 7.95],
+        [8.1, 7.7], [9.4, 6.95], [7.8, 6.35], [5.9, 6.1], [3.8, 6.15],
+        [1.7, 6.0], [-0.2, 6.2], [-2.0, 6.55]
+      ]), 32),
+      new THREE.MeshBasicMaterial({ color: 0xd4f7b6, transparent: true, opacity: 0.98, side: THREE.DoubleSide })
+    );
+    oreumHighlight.position.set(0.0, 0.32, -11.88);
+    oreum.add(oreumHighlight);
+
+    const oreumWarmLight = new THREE.Mesh(
+      new THREE.ShapeGeometry(shapeFromPoints([
+        [2.6, 3.8], [5.5, 5.15], [8.4, 5.55], [11.1, 4.95], [13.2, 3.55],
+        [12.0, 2.15], [9.7, 1.65], [7.0, 1.82], [4.6, 2.55]
+      ]), 24),
+      new THREE.MeshBasicMaterial({ color: 0xffefb3, transparent: true, opacity: 0.18, side: THREE.DoubleSide })
+    );
+    oreumWarmLight.position.set(0.15, -0.18, -11.85);
+    oreum.add(oreumWarmLight);
+
+    const oreumOutline = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([
+        [-24.5, -5.0], [-22.0, -4.25], [-19.8, -3.1], [-17.6, -1.55], [-15.4, 0.45],
+        [-13.4, 2.35], [-11.0, 4.1], [-8.2, 5.75], [-5.0, 7.15], [-1.8, 8.1],
+        [1.0, 8.4], [3.8, 8.0], [6.2, 8.45], [8.7, 8.1], [11.2, 6.95],
+        [13.8, 5.2], [16.2, 3.05], [18.3, 0.9], [20.2, -1.05], [22.2, -3.0], [24.2, -5.0]
+      ].map(([x, y]) => new THREE.Vector3(x, y + 0.1, -11.77))),
+      new THREE.LineBasicMaterial({ color: 0xf7f4da, transparent: true, opacity: 0.82 })
+    );
+    oreum.add(oreumOutline);
+
+    const oreumRidgeInner = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([
+        [-10.0, 4.4], [-7.1, 5.8], [-3.8, 6.95], [-0.4, 7.6], [2.4, 7.35],
+        [4.9, 7.7], [7.1, 7.9], [9.2, 7.45], [11.0, 6.55]
+      ].map(([x, y]) => new THREE.Vector3(x, y, -11.82))),
+      new THREE.LineBasicMaterial({ color: 0xfff7c9, transparent: true, opacity: 0.54 })
+    );
+    oreum.add(oreumRidgeInner);
+
+    const oreumBase = new THREE.Mesh(
+      new THREE.PlaneGeometry(58, 16),
+      new THREE.MeshStandardMaterial({ color: 0x4d7352, roughness: 0.95, side: THREE.DoubleSide })
+    );
+    oreumBase.rotation.x = -Math.PI / 2;
+    oreumBase.position.set(0, -4.02, -8.7);
+    oreum.add(oreumBase);
+
+    bgScene.add(oreum);
+
+    const rearOreumLeft = new THREE.Mesh(
+      new THREE.ShapeGeometry(shapeFromPoints([
+        [-12, -4.15], [-9.7, -2.8], [-7.5, -1.35], [-5.1, -0.15], [-2.4, 0.45],
+        [0.1, 0.15], [2.4, -0.7], [4.8, -2.15], [6.7, -4.15], [6.7, -5.1], [-12, -5.1]
+      ]), 32),
+      new THREE.MeshBasicMaterial({ color: 0x6d916f, transparent: true, opacity: 0.78, side: THREE.DoubleSide })
+    );
+    rearOreumLeft.position.set(-18.8, -0.5, -20.4);
+    bgScene.add(rearOreumLeft);
+
+    const rearOreumRight = new THREE.Mesh(
+      new THREE.ShapeGeometry(shapeFromPoints([
+        [-13, -4.35], [-10.5, -3.15], [-8.3, -1.55], [-5.8, -0.05], [-3.0, 0.9],
+        [-0.2, 0.75], [2.5, -0.05], [5.1, -1.6], [7.9, -3.35], [10.2, -4.35], [10.2, -5.35], [-13, -5.35]
+      ]), 32),
+      new THREE.MeshBasicMaterial({ color: 0x7ba27c, transparent: true, opacity: 0.78, side: THREE.DoubleSide })
+    );
+    rearOreumRight.position.set(10.8, -0.6, -21.2);
+    bgScene.add(rearOreumRight);
+
+    const farRidge = new THREE.Group();
+    [-34, -20, -8, 8, 22, 36].forEach((x, idx) => {
+      const ridge = new THREE.Mesh(
+        new THREE.PlaneGeometry(11 + (idx % 3) * 2.2, 3.5 + (idx % 2) * 0.8),
+        new THREE.MeshBasicMaterial({ color: 0x4d6a50, transparent: true, opacity: 0.52, side: THREE.DoubleSide })
+      );
+      ridge.position.set(x, -0.8 + (idx % 2) * 0.18, -28 - (idx % 3));
+      ridge.scale.set(1.2, 1.0 + (idx % 3) * 0.08, 1);
+      farRidge.add(ridge);
+    });
+    bgScene.add(farRidge);
+
+    const oreumLight = new THREE.PointLight(0xffe7b8, 1.55, 165);
+    oreumLight.position.set(2, 8, 11);
+    bgScene.add(oreumLight);
+
+    function animateBackground() {
+      requestAnimationFrame(animateBackground);
+      const time = Date.now() * 0.001;
+      stars.rotation.y += 0.00022;
+      starsMat.opacity = 0.84 + Math.sin(time * 1.4) * 0.08;
+
+      const pos = embers.geometry.attributes.position.array;
+      for (let i = 0; i < emberCount; i++) {
+        pos[i * 3 + 1] += emberSpeeds[i] * (0.85 + Math.sin(time + i) * 0.08);
+        pos[i * 3] += Math.sin(time * 0.75 + i * 0.31) * 0.005;
+        pos[i * 3 + 2] += Math.cos(time * 0.55 + i * 0.27) * 0.0022;
+        if (pos[i * 3 + 1] > 10.6) {
+          pos[i * 3] = (Math.random() - 0.5) * 24;
+          pos[i * 3 + 1] = -3.6 + Math.random() * 1.3;
+          pos[i * 3 + 2] = (Math.random() - 0.5) * 10 - 6;
+        }
+      }
+      embers.geometry.attributes.position.needsUpdate = true;
+
+      const sparkPos = sparks.geometry.attributes.position.array;
+      for (let i = 0; i < sparkCount; i++) {
+        sparkPos[i * 3 + 1] += sparkSpeeds[i] * 0.92;
+        sparkPos[i * 3] += Math.sin(time * 0.6 + i * 0.11) * 0.014;
+        sparkPos[i * 3 + 2] += Math.cos(time * 0.36 + i * 0.09) * 0.003;
+        if (sparkPos[i * 3 + 1] > 66) {
+          sparkPos[i * 3] = (Math.random() - 0.5) * 180;
+          sparkPos[i * 3 + 1] = -10 - Math.random() * 10;
+          sparkPos[i * 3 + 2] = (Math.random() - 0.5) * 60;
+        }
+      }
+      sparks.geometry.attributes.position.needsUpdate = true;
+      sparksMat.opacity = 0.66 + Math.sin(time * 1.25) * 0.06;
+
+      oreumOutline.material.opacity = 0.74 + Math.sin(time * 0.9) * 0.04;
+      oreum.position.y = Math.sin(time * 0.18) * 0.008;
+      rearOreumLeft.position.y = -0.5 + Math.sin(time * 0.15) * 0.01;
+      rearOreumRight.position.y = -0.6 + Math.cos(time * 0.14) * 0.01;
+      bgRenderer.render(bgScene, bgCamera);
+    }
+    animateBackground();
+
+    window.addEventListener("resize", () => {
+      bgCamera.aspect = window.innerWidth / window.innerHeight;
+      bgCamera.updateProjectionMatrix();
+      bgRenderer.setSize(window.innerWidth, window.innerHeight);
+      bgRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    });
+
+    /* =========================================================
+       2) Leaflet Map + Dashed Walking Route
+    ========================================================= */
+    const map = L.map("festivalMap", { zoomControl: true }).setView([33.3665, 126.3564], 15);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+
+    const places = [
+      { id: "shuttle", name: "셔틀 정류장", lat: 33.3679, lng: 126.3498, color: "#51cf66", icon: "🚌", desc: "제주공항·제주시청 연계 셔틀 탑승 지점" },
+      { id: "parkingA", name: "임시주차장 A", lat: 33.3688, lng: 126.3528, color: "#4dabf7", icon: "P", desc: "일반 방문객 주차장" },
+      { id: "experienceA", name: "체험존 A", lat: 33.3659, lng: 126.3519, color: "#2ec4b6", icon: "🎨", desc: "희망등 만들기, 친환경 공예 등 체험 프로그램 운영" },
+      { id: "busking", name: "버스킹 무대", lat: 33.3657, lng: 126.3546, color: "#f06595", icon: "🎤", desc: "청년 버스킹 및 자유공연 진행" },
+      { id: "food", name: "푸드트럭존", lat: 33.3648, lng: 126.3532, color: "#ffa94d", icon: "🍴", desc: "제주 로컬 푸드 및 간식 판매 구역" },
+      { id: "toilet", name: "화장실", lat: 33.3639, lng: 126.3550, color: "#b197fc", icon: "🚻", desc: "고정 및 이동식 화장실 운영" },
+      { id: "emergency", name: "응급부스", lat: 33.3653, lng: 126.3582, color: "#ffd43b", icon: "✚", desc: "응급의료 및 안전관리 인력 배치" },
+      { id: "stage", name: "메인무대", lat: 33.3665, lng: 126.3564, color: "#ff6b6b", icon: "★", desc: "개막식, 점등식, 미디어아트 쇼 진행" },
+      { id: "parkingB", name: "임시주차장 B", lat: 33.3642, lng: 126.3602, color: "#4dabf7", icon: "P", desc: "가족·단체 관람객 주차장" }
+    ];
+
+    function addFestivalMarker(place) {
+      const icon = L.divIcon({
+        html: `
+          <div style="
+            width:34px;
+            height:34px;
+            border-radius:50%;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            background:${place.color};
+            border:2px solid #fff;
+            color:#10151f;
+            font-weight:900;
+            font-size:16px;
+            line-height:1;
+            box-shadow:0 0 0 3px rgba(0,0,0,0.16),0 8px 18px rgba(0,0,0,0.35);
+          ">
+            <span style="transform:translateY(-1px);">${place.icon}</span>
+          </div>
+        `,
+        className: "",
+        iconSize: [34, 34],
+        iconAnchor: [17, 17],
+        popupAnchor: [0, -18]
+      });
+      L.marker([place.lat, place.lng], { icon })
+        .addTo(map)
+        .bindPopup(`<strong>${place.icon} ${place.name}</strong><br>${place.desc}`);
+    }
+
+    places.forEach(addFestivalMarker);
+
+    const walkingRouteIds = ["experienceA", "busking", "stage", "food"];
+    const routeLatLngs = walkingRouteIds.map(id => {
+      const p = places.find(place => place.id === id);
+      return [p.lat, p.lng];
+    });
+    const routeLine = L.polyline(routeLatLngs, {
+      color: "#ffd27a",
+      weight: 4,
+      opacity: 0.95,
+      dashArray: "8 12",
+      lineJoin: "round"
+    }).addTo(map);
+
+    const routeGlow = L.polyline(routeLatLngs, {
+      color: "#ff9f43",
+      weight: 10,
+      opacity: 0.16,
+      dashArray: "8 12",
+      lineJoin: "round"
+    }).addTo(map);
+
+    const allBounds = L.latLngBounds(places.map(p => [p.lat, p.lng]));
+    map.fitBounds(allBounds, { padding: [42, 42] });
+
+    /* =========================================================
+       3) Three.js Walking Person Overlay on Leaflet Map
+    ========================================================= */
+    const mapCanvas = document.getElementById("mapThreeCanvas");
+    const mapScene = new THREE.Scene();
+    const mapCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, -1000, 1000);
+    const mapRenderer = new THREE.WebGLRenderer({ canvas: mapCanvas, antialias: true, alpha: true });
+    mapRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    let mapWidth = 1;
+    let mapHeight = 1;
+
+    function resizeMapThree() {
+      const wrap = document.querySelector(".map-canvas-wrap");
+      const rect = wrap.getBoundingClientRect();
+      mapWidth = Math.max(1, rect.width);
+      mapHeight = Math.max(1, rect.height);
+      mapRenderer.setSize(mapWidth, mapHeight, false);
+      mapCamera.left = -mapWidth / 2;
+      mapCamera.right = mapWidth / 2;
+      mapCamera.top = mapHeight / 2;
+      mapCamera.bottom = -mapHeight / 2;
+      mapCamera.updateProjectionMatrix();
+    }
+
+    function cylinderBetweenY(length, radius, material) {
+      return new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 14), material);
+    }
+
+    const person = new THREE.Group();
+    const skinMat = new THREE.MeshBasicMaterial({ color: 0xffd1a6 });
+    const shirtMat = new THREE.MeshBasicMaterial({ color: 0x1f6feb });
+    const pantsMat = new THREE.MeshBasicMaterial({ color: 0x1b2435 });
+    const bagMat = new THREE.MeshBasicMaterial({ color: 0xff9f43 });
+    const shadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.18 });
+
+    const shadow = new THREE.Mesh(new THREE.CircleGeometry(12, 30), shadowMat);
+    shadow.scale.set(1.2, 0.38, 1);
+    shadow.position.set(0, -24, -2);
+    person.add(shadow);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(5.2, 24, 16), skinMat);
+    head.position.set(0, 19, 2);
+    person.add(head);
+
+    const body = cylinderBetweenY(17, 4.2, shirtMat);
+    body.position.set(0, 6, 1);
+    person.add(body);
+
+    const backpack = new THREE.Mesh(new THREE.BoxGeometry(8, 12, 4), bagMat);
+    backpack.position.set(0, 5, -2);
+    person.add(backpack);
+
+    const leftArm = new THREE.Group();
+    const rightArm = new THREE.Group();
+    const leftArmMesh = cylinderBetweenY(13, 1.25, skinMat);
+    const rightArmMesh = cylinderBetweenY(13, 1.25, skinMat);
+    leftArmMesh.position.y = -6;
+    rightArmMesh.position.y = -6;
+    leftArm.add(leftArmMesh);
+    rightArm.add(rightArmMesh);
+    leftArm.position.set(-5.5, 12, 1.5);
+    rightArm.position.set(5.5, 12, 1.5);
+    person.add(leftArm, rightArm);
+
+    const leftLeg = new THREE.Group();
+    const rightLeg = new THREE.Group();
+    const leftLegMesh = cylinderBetweenY(15, 1.55, pantsMat);
+    const rightLegMesh = cylinderBetweenY(15, 1.55, pantsMat);
+    leftLegMesh.position.y = -7;
+    rightLegMesh.position.y = -7;
+    leftLeg.add(leftLegMesh);
+    rightLeg.add(rightLegMesh);
+    leftLeg.position.set(-2.4, -2, 1);
+    rightLeg.position.set(2.4, -2, 1);
+    person.add(leftLeg, rightLeg);
+
+    const arrowShape = new THREE.Shape();
+    arrowShape.moveTo(0, 8);
+    arrowShape.lineTo(5, -4);
+    arrowShape.lineTo(0, -1);
+    arrowShape.lineTo(-5, -4);
+    arrowShape.lineTo(0, 8);
+    const arrow = new THREE.Mesh(new THREE.ShapeGeometry(arrowShape), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.9 }));
+    arrow.position.set(0, -39, 0);
+    person.add(arrow);
+
+    person.scale.set(0.88, 0.88, 0.88);
+    mapScene.add(person);
+
+    function getRouteScreenPoints() {
+      return routeLatLngs.map(([lat, lng]) => {
+        const point = map.latLngToContainerPoint([lat, lng]);
+        return { x: point.x, y: point.y };
+      });
+    }
+
+    function interpolatePath(points, t) {
+      if (!points.length) return { x: 0, y: 0, angle: 0 };
+      let total = 0;
+      const lengths = [];
+      for (let i = 0; i < points.length - 1; i++) {
+        const dx = points[i + 1].x - points[i].x;
+        const dy = points[i + 1].y - points[i].y;
+        const len = Math.hypot(dx, dy);
+        lengths.push(len);
+        total += len;
+      }
+      let target = (t % 1) * total;
+      for (let i = 0; i < lengths.length; i++) {
+        if (target <= lengths[i]) {
+          const ratio = lengths[i] === 0 ? 0 : target / lengths[i];
+          const x = points[i].x + (points[i + 1].x - points[i].x) * ratio;
+          const y = points[i].y + (points[i + 1].y - points[i].y) * ratio;
+          const angle = Math.atan2(points[i + 1].y - points[i].y, points[i + 1].x - points[i].x);
+          return { x, y, angle };
+        }
+        target -= lengths[i];
+      }
+      const last = points[points.length - 1];
+      return { x: last.x, y: last.y, angle: 0 };
+    }
+
+    function animateMapPerson() {
+      requestAnimationFrame(animateMapPerson);
+      resizeMapThree();
+      const pts = getRouteScreenPoints();
+      const elapsed = Date.now() * 0.000045;
+      const current = interpolatePath(pts, elapsed);
+      person.position.set(current.x - mapWidth / 2, mapHeight / 2 - current.y, 40);
+
+      const walk = Math.sin(Date.now() * 0.011);
+      leftLeg.rotation.z = walk * 0.45;
+      rightLeg.rotation.z = -walk * 0.45;
+      leftArm.rotation.z = -walk * 0.48;
+      rightArm.rotation.z = walk * 0.48;
+      body.rotation.z = Math.sin(Date.now() * 0.006) * 0.035;
+      head.position.y = 19 + Math.abs(walk) * 1.1;
+      arrow.rotation.z = -current.angle - Math.PI / 2;
+
+      mapRenderer.render(mapScene, mapCamera);
+    }
+
+    setTimeout(() => {
+      map.invalidateSize();
+      resizeMapThree();
+    }, 300);
+    window.addEventListener("resize", () => {
+      map.invalidateSize();
+      resizeMapThree();
+    });
+    animateMapPerson();
+
+    /* =========================================================
+       4) Program Detail Modal
+    ========================================================= */
+    const programData = {
+      lighting: ["희망불빛 점등식", "<p><strong>운영시간:</strong> 2027. 3. 12.(금) 19:40 ~ 20:10</p><p><strong>장소:</strong> 오름 전면광장 및 메인무대</p><ul><li>시민 대표와 함께 희망의 불빛을 밝히는 상징 행사</li><li>음악, 조명, 불씨 연출을 결합한 개막 퍼포먼스</li><li>현장 관람객이 함께 참여하는 카운트다운 방식 운영</li></ul>"],
+      media: ["새별오름 미디어아트 쇼", "<p><strong>운영시간:</strong> 2027. 3. 12.(금) 20:10 ~ 21:00</p><p><strong>장소:</strong> 메인 관람구역</p><ul><li>별빛, 불씨, 희망 메시지를 주제로 한 야간 콘텐츠</li><li>오름 실루엣을 활용한 영상·조명 연출</li><li>가족, 청년층, 관광객 모두 즐길 수 있는 대표 프로그램</li></ul>"],
+      craft: ["희망등 만들기 체험", "<p><strong>운영시간:</strong> 3. 12.(금) 14:00 ~ 17:00 / 3. 13.(토) 11:00 ~ 14:00</p><p><strong>장소:</strong> 체험존 A</p><ul><li>소원과 희망 메시지를 담은 등불 제작</li><li>회차별 30명 정원, 사전신청 우선 운영</li><li>완성된 희망등은 포토존에서 촬영 가능</li></ul>"],
+      trekking: ["오름 힐링 트레킹", "<p><strong>운영시간:</strong> 2027. 3. 13.(토) 09:00 ~ 11:00</p><p><strong>장소:</strong> 새별오름 탐방로</p><ul><li>자연해설사와 함께하는 오름 걷기</li><li>제주의 지형, 생태, 경관을 해설과 함께 체험</li><li>안전을 위해 회차별 인원 제한 및 동행 스태프 배치</li></ul>"],
+      culture: ["제주 문화공연", "<p><strong>운영시간:</strong> 2027. 3. 12.(금) 17:30 ~ 18:30</p><p><strong>장소:</strong> 메인무대</p><ul><li>도내 문화예술단체 공연</li><li>제주 전통음악과 현대 공연을 결합한 오프닝 무대</li><li>개막식 전 관람객 집중도를 높이는 사전 공연</li></ul>"],
+      busking: ["청년 버스킹", "<p><strong>운영시간:</strong> 2027. 3. 13.(토) 14:30 ~ 16:00</p><p><strong>장소:</strong> 버스킹 무대</p><ul><li>지역 청년예술인의 라이브 공연</li><li>푸드트럭존과 연계한 자유 관람형 무대</li><li>관람객 참여 이벤트 병행 운영</li></ul>"],
+      food: ["푸드트럭 페스티벌", "<p><strong>운영시간:</strong> 행사기간 상시 운영</p><p><strong>장소:</strong> 푸드트럭존</p><ul><li>제주 로컬 식재료를 활용한 먹거리 판매</li><li>음료, 간식, 간편식 중심의 야외형 먹거리 구역</li><li>휴게테이블과 분리수거 구역 함께 운영</li></ul>"],
+      market: ["플리마켓 & 포토존", "<p><strong>운영시간:</strong> 행사기간 상시 운영</p><p><strong>장소:</strong> 메인광장 주변</p><ul><li>제주 소상공인, 공예셀러, 기념품 셀러 참여</li><li>별빛·불빛 콘셉트 포토존 운영</li><li>지역경제 연계 및 방문객 체류시간 확대</li></ul>"]
+    };
+
+    const programModal = document.getElementById("programModal");
+    const programModalTitle = document.getElementById("programModalTitle");
+    const programModalBody = document.getElementById("programModalBody");
+
+    document.querySelectorAll(".open-program").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [title, body] = programData[btn.dataset.program];
+        programModalTitle.textContent = title;
+        programModalBody.innerHTML = body;
+        openModal(programModal);
+      });
+    });
+
+    /* =========================================================
+       5) Real Application Form Modal
+    ========================================================= */
+    const formModal = document.getElementById("formModal");
+    const formModalTitle = document.getElementById("formModalTitle");
+    const formModalDesc = document.getElementById("formModalDesc");
+    const applyForm = document.getElementById("applyForm");
+    const formSuccess = document.getElementById("formSuccess");
+
+    const formTemplates = {
+      experience: {
+        title: "체험 프로그램 신청하기",
+        desc: "희망등 만들기, 친환경 공예 등 체험 프로그램을 신청할 수 있습니다. 회차별 정원 마감 시 신청이 제한됩니다.",
+        fields: `
+          <div class="form-grid">
+            <div class="form-field"><label for="name">신청자 이름</label><input id="name" name="name" required placeholder="예: 김제주"></div>
+            <div class="form-field"><label for="phone">연락처</label><input id="phone" name="phone" required placeholder="010-0000-0000"></div>
+            <div class="form-field"><label for="program">신청 프로그램</label><select id="program" name="program" required><option value="">선택</option><option>희망등 만들기</option><option>친환경 공예 체험</option><option>소원 엽서쓰기</option><option>어린이 별빛 키트 만들기</option></select></div>
+            <div class="form-field"><label for="slot">희망 회차</label><select id="slot" name="slot" required><option value="">선택</option><option>3.12.(금) 14:30</option><option>3.12.(금) 15:30</option><option>3.13.(토) 11:00</option><option>3.13.(토) 13:00</option></select></div>
+            <div class="form-field"><label for="count">참여 인원</label><input id="count" name="count" type="number" min="1" max="6" required placeholder="최대 6명"></div>
+            <div class="form-field"><label for="email">이메일</label><input id="email" name="email" type="email" placeholder="선택 입력"></div>
+            <div class="form-field full"><label for="memo">요청사항</label><textarea id="memo" name="memo" placeholder="동행자 정보, 어린이 참여 여부 등"></textarea></div>
+          </div>
+        `,
+        success: "체험 프로그램 신청이 접수되었습니다. 실제 서비스에서는 담당자 확인 후 문자로 확정 안내가 발송됩니다."
+      },
+      shuttle: {
+        title: "셔틀버스 예약하기",
+        desc: "행사장 혼잡 완화를 위해 셔틀버스 사전예약을 운영합니다. 탑승 10분 전까지 정류장에 도착해 주세요.",
+        fields: `
+          <div class="form-grid">
+            <div class="form-field"><label for="name">예약자 이름</label><input id="name" name="name" required placeholder="예: 김제주"></div>
+            <div class="form-field"><label for="phone">연락처</label><input id="phone" name="phone" required placeholder="010-0000-0000"></div>
+            <div class="form-field"><label for="departure">출발지</label><select id="departure" name="departure" required><option value="">선택</option><option>제주공항 1번 게이트</option><option>제주시청 앞</option><option>애월읍 환승 정류장</option><option>한림체육관 임시정류장</option></select></div>
+            <div class="form-field"><label for="busTime">탑승 희망시간</label><select id="busTime" name="busTime" required><option value="">선택</option><option>3.12.(금) 13:00</option><option>3.12.(금) 16:00</option><option>3.12.(금) 18:00</option><option>3.13.(토) 08:00</option><option>3.13.(토) 10:00</option></select></div>
+            <div class="form-field"><label for="count">탑승 인원</label><input id="count" name="count" type="number" min="1" max="4" required placeholder="최대 4명"></div>
+            <div class="form-field"><label for="returnTime">귀가 희망시간</label><select id="returnTime" name="returnTime" required><option value="">선택</option><option>3.12.(금) 21:20</option><option>3.12.(금) 22:00</option><option>3.13.(토) 16:40</option><option>3.13.(토) 17:20</option></select></div>
+            <div class="form-field full"><label for="memo">요청사항</label><textarea id="memo" name="memo" placeholder="유아 동반, 교통약자 지원 필요 여부 등"></textarea></div>
+          </div>
+        `,
+        success: "셔틀버스 예약이 접수되었습니다. 실제 서비스에서는 탑승 확정 문자와 QR 탑승권이 발송됩니다."
+      }
+    };
+
+    document.querySelectorAll(".open-form").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const template = formTemplates[btn.dataset.form];
+        formModalTitle.textContent = template.title;
+        formModalDesc.textContent = template.desc;
+        formSuccess.style.display = "none";
+        formSuccess.innerHTML = "";
+        applyForm.innerHTML = `
+          ${template.fields}
+          <label class="check-row">
+            <input type="checkbox" required>
+            <span>신청 확인 및 행사 안내를 위한 개인정보 수집·이용에 동의합니다.</span>
+          </label>
+          <button type="submit" class="btn btn-primary">신청서 제출하기</button>
+        `;
+        applyForm.dataset.formType = btn.dataset.form;
+        openModal(formModal);
+      });
+    });
+
+    applyForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const type = applyForm.dataset.formType;
+      const data = new FormData(applyForm);
+      const name = data.get("name") || "신청자";
+      const count = data.get("count") || "1";
+      formSuccess.style.display = "block";
+      formSuccess.innerHTML = `<strong>${name}님, 신청이 완료되었습니다.</strong><br>${formTemplates[type].success}<br>신청 인원: ${count}명`;
+      applyForm.reset();
+    });
+
+    function openModal(modal) {
+      modal.classList.add("active");
+      modal.setAttribute("aria-hidden", "false");
+    }
+
+    function closeModal(modal) {
+      modal.classList.remove("active");
+      modal.setAttribute("aria-hidden", "true");
+    }
+
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.addEventListener("click", () => closeModal(document.getElementById(btn.dataset.close)));
+    });
+
+    document.querySelectorAll(".modal").forEach(modal => {
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal(modal);
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeModal(programModal);
+        closeModal(formModal);
+      }
+    });
+  </script>
+</body>
+</html>
